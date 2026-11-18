@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { pool } from '../db.js';
+import { verifyToken } from '../middleware/authMiddleware.js';
 
 
 const router = express.Router();
@@ -172,6 +173,11 @@ router.post('/login', async (req, res) => {
   }
 });
 
+
+
+router.get('/me', verifyToken, async (req, res) => {
+  const userId = req.user.user_id;
+});
 
 
 function generateJWTToken(user) {
