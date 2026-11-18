@@ -6,7 +6,7 @@ import './RandomGameModal.css';
 export default function RandomGameModal({isOpen, onClose, backlogGames}) {
   const [selectedGame, setSelectedGame] = useState(null);
 
-  const notStartedGames = backlogGames.filter((game) => game.status === 'Not Started');
+  const notStartedGames = backlogGames.filter((game) => game.status === 'Want to Play');
   const candidates = selectedGame ? notStartedGames.filter((game) => game.id !== selectedGame.id) : notStartedGames;
 
   const canRandomize = notStartedGames.length > 1;
@@ -29,7 +29,7 @@ export default function RandomGameModal({isOpen, onClose, backlogGames}) {
       <div className='game-picker-container'>
         <div className='modal-title'>
           <h1>Random Game Selector</h1>
-          <p className='header-info-text'>(Selects games from your "Not Started" category)</p>
+          <p className='header-info-text'>(Selects games from your "Want to Play" category)</p>
         </div>
 
         {selectedGame ? 

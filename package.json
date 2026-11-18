@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "start:server": "node server.js",
+    "start:server": "node server/server.js",
     "dev:full": "concurrently \"npm run dev\" \"npm run start:server\"",
     "build": "vite build",
     "lint": "eslint .",
@@ -13,9 +13,13 @@
   },
   "dependencies": {
     "axios": "^1.19.0",
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.2"

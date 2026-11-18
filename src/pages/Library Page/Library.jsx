@@ -8,7 +8,7 @@ import "./Library.css";
 
 const STATUS_COLUMNS = [
   { key: "Currently Playing", label: "Currently Playing" },
-  { key: "Not Started", label: "Not Started" },
+  { key: "Want to Play", label: "Want to Play" },
   { key: "Completed", label: "Completed" },
 ];
 
@@ -73,7 +73,7 @@ export function Library() {
   const handleClearShelf = (statusKey) => {
     setLibrary((prevLibrary) => 
       prevLibrary.filter((game) => {
-        const gameStatus = game.status || 'Not Started';
+        const gameStatus = game.status || 'Want to Play';
         return gameStatus !== statusKey;
       })
     );
@@ -83,7 +83,7 @@ export function Library() {
     setIsOpen(false);
   }
 
-  const notStartedCount = library.filter((game) => !game.status || game.status === "Not Started").length;
+  const notStartedCount = library.filter((game) => !game.status || game.status === "Want to Play").length;
   const canRandomize = notStartedCount > 1;
   
   return (
@@ -116,8 +116,8 @@ export function Library() {
         <section className="backlog-main-content">
           {STATUS_COLUMNS.map(({ key, label }) => {
             const games = library.filter((game) =>
-              key === "Not Started"
-                ? !game.status || game.status === "Not Started"
+              key === "Want to Play"
+                ? !game.status || game.status === "Want to Play"
                 : game.status === key
             );
 
@@ -144,7 +144,7 @@ export function Library() {
         <section className="recommended-section">
           <h2>Recommended For You</h2>
 
-          <RecommendedGames library={library}/>
+          <RecommendedGames backlogGames={library}/>
         </section>
       </main>
     </>

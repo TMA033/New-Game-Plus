@@ -44,14 +44,14 @@ A full-stack web application built with **React 19**, **Vite**, **Express 5**, a
 * **Comprehensive Metadata:** Displays developers, publishers, genre tags, storylines, summaries, and aggregate IGDB review scores.
 
 ### Interactive Backlog & Library Management (`/library`)
-* **Multi-Shelf Organization:** Categorize titles across three status lanes: **Currently Playing**, **Not Started**, and **Completed**.
+* **Multi-Shelf Organization:** Categorize titles across three status lanes: **Currently Playing**, **Want to Play**, and **Completed**.
 * **HTML5 Drag-and-Drop:** Intuitive drag-and-drop mechanics to reassign games across shelves, complete with active drop-zone visual feedback.
 * **One-Click Backlog Toggle:** Add or remove games directly from catalog cards or game detail pages via a centralized `useLibrary` hook.
 * **Shelf Maintenance:** Clear entire shelves or remove individual titles with instant state synchronization.
 * **LocalStorage Persistence:** Backlog collections persist automatically in the browser's `localStorage` across sessions.
 
 ### Random Game Picker
-* **Decision Helper Modal:** Built-in randomized selector that samples titles specifically marked as **Not Started** to help eliminate choice paralysis.
+* **Decision Helper Modal:** Built-in randomized selector that samples titles specifically marked as **Want to Play** to help eliminate choice paralysis.
 * **Dynamic Validation:** Prevents duplicate rolls and ensures a sufficient number of unstarted games are present before rolling.
 
 ### Gaming Industry Events (`/events`)

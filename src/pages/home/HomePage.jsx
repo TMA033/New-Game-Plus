@@ -38,6 +38,7 @@ export function HomePage() {
           return {
             id: game.id,
             title: game.name,
+            genres: game.genres,
             slug: game.slug,
             score: game.rating ? Math.round(game.rating) : 'N/A',
             image: game.cover 

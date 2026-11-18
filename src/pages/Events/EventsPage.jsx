@@ -40,7 +40,7 @@ export function EventsPage() {
       <Header />
 
       <div>
-        
+        COMING SOON
       </div>
     </>
   )

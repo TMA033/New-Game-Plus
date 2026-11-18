@@ -31,9 +31,10 @@ export function LibraryProvider({ children }) {
           title: game.name || game.title,
           slug: game.slug,
           score: game.rating ? Math.round(game.rating) : "N/A",
+          genres: game.genres,
           image: game.cover?.full || game.coverUrl || game.image,
           release: game.releaseDate || game.release || "TBA",
-          status: "Not Started",
+          status: "Want to Play",
           addedAt: Date.now(),
         },
       ];

@@ -9,7 +9,7 @@ const router = express.Router();
 router.get('/popular', async (req, res) => {
   try {
     const query = `
-      fields checksum, name, slug, rating, cover.url, platforms.abbreviation, first_release_date, themes, age_ratings.rating_category;
+      fields checksum, name, slug, rating, genres.name, cover.url, platforms.abbreviation, first_release_date, themes, age_ratings.rating_category;
       where game_type = 0 & hypes != null & cover != null & version_parent = null;
       sort hypes desc;
       limit 50;
