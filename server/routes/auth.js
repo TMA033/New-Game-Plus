@@ -174,9 +174,49 @@ router.post('/login', async (req, res) => {
 });
 
 
+router.post('/logout', (req, res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+  });
 
+  return res.status(200).json({
+    message: 'Logged out successfully.'
+  });
+});
+
+
+// /me is an endpoint that tells frontend which user is currently authenticated.
 router.get('/me', verifyToken, async (req, res) => {
-  const userId = req.user.user_id;
+  try {
+    const userId = req.user.user_id;
+
+    const result = await pool.query('SELECT user_id, username, email, created_at FROM users WHERE user_id = $1', [userId]);
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        message: 'User not found.'
+      });
+    }
+
+    const user = result.rows[0];
+
+    return res.status(200).json({
+      user: {
+        user_id: user.user_id,
+        username: user.username,
+        email: user.email,
+        created_at: user.created_at
+      }
+    });
+  } catch (error) {
+    console.error('Authentication check error:', error);
+
+    return res.status(500).json({
+      message: 'An unexpected error occured.'
+    });
+  }
 });
 
 
