@@ -1,20 +1,53 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import axios from 'axios';
+import { useAuth } from './AuthContext';
 
 const LibraryContext = createContext(null);
 
 export function LibraryProvider({ children }) {
-  const [library, setLibrary] = useState(() => {
-    try {
-      const savedLibrary = localStorage.getItem("users_game_library");
-      return savedLibrary ? JSON.parse(savedLibrary) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [library, setLibrary] = useState([]);
+  const [isLibraryLoading, setIsLibraryLoading] = useState(true);
+
+  const { user, isAuthLoading } = useAuth();
 
   useEffect(() => {
-    localStorage.setItem("users_game_library", JSON.stringify(library));
-  }, [library]);
+    if (isAuthLoading) return;
+
+    if (!user) {
+      setLibrary([]);
+      setIsLibraryLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function fetchLibrary() {
+      setIsLibraryLoading(true);
+
+      try {
+        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/backlog`, { withCredentials: true });
+
+        if (!cancelled) {
+          console.log(response.data.items);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Library fetch error:', error);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLibraryLoading(false);
+        }
+      }
+    }
+
+    setLibrary([]);
+    fetchLibrary();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, isAuthLoading]);
 
   const toggleBacklog = (game) => {
     setLibrary((prev) => {
@@ -49,6 +82,7 @@ export function LibraryProvider({ children }) {
     setLibrary,
     toggleBacklog,
     isInBacklogCheck,
+    isLibraryLoading,
   };
 
   return (
