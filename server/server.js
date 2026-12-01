@@ -11,6 +11,7 @@ if (!process.env.JWT_SECRET) {
 import authRouter from './routes/auth.js';
 import gamesRouter from './routes/games.js';
 import eventsRouter from './routes/events.js';
+import backlogRouter from './routes/backlog.js'
 import { pool } from './db.js';
 
 
@@ -28,6 +29,7 @@ app.use(cookieParser());
 app.use('/api/auth', authRouter)
 app.use('/api/games', gamesRouter);
 app.use('/api/events', eventsRouter);
+app.use('/api/backlog', backlogRouter);
 
 
 

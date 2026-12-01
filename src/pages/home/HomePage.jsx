@@ -69,6 +69,7 @@ export function HomePage() {
           <div className="content-header">
             <h1>{search ? `(${games.length}) Results for "${search}"` : 'Popular Games'}</h1>
 
+            {/*
             <div className="filter-bar">
               <div className="filters">
                 <div className="dropdown">
@@ -77,6 +78,7 @@ export function HomePage() {
                 <div className="dropdown">Platforms</div>
               </div>
             </div>
+            */}
           </div>
 
           <GameGrid games={games}/>

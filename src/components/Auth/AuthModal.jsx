@@ -17,8 +17,15 @@ export function AuthModal({ onClose }) {
     };
   }, []);
 
+  // closes modal if clicked outside of
+  function handleOverlayClick(e) {
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  }
+
   return (
-    <div className="auth-modal-overlay">
+    <div className="auth-modal-overlay" onClick={handleOverlayClick}>
       <div className="auth-modal">
 
         <button
