@@ -3,6 +3,7 @@ import { useState } from 'react';
 import ControllerIcon from '../assets/Controller-Logo.png';
 import SearchIcon from '../assets/search-icon.svg'
 import './Header.css';
+import { useAuth } from '../hooks/AuthContext';
 
 export function Header() {
   const navigate = useNavigate();
@@ -10,6 +11,7 @@ export function Header() {
   const searchText = searchParams.get('search');
   const [search, setSearch] = useState(searchText || '');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const {user, isAuthLoading, logout} = useAuth();
 
   function toggleNotifications() {
     setIsNotificationsOpen((prev) => !prev);
@@ -52,25 +54,45 @@ export function Header() {
             Events
           </NavLink>
 
-          <button type="button" className={`nav-link nav-btn ${isNotificationsOpen ? 'active' : ''}`} onClick={toggleNotifications}>
-            Notifications
-          </button>
+          {!isAuthLoading && (
+            user ? (
+              <>
+                <button
+                  type="button"
+                  className={`nav-link nav-btn ${isNotificationsOpen ? 'active' : ''}`}
+                  onClick={toggleNotifications}
+                >
+                  Notifications
+                </button>
 
-          {/* Rendering the modal conditionally / style modal ltr */}
+                {isNotificationsOpen && (
+                  <div className="notification-modal">
+                    <p>No new notifications</p>
+                  </div>
+                )}
 
-          {isNotificationsOpen && (
-            <div className='notification-modal'>
-              <p>No new notifications</p>
-            </div>
+                <NavLink to="/library" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  My Library
+                </NavLink>
+
+                <NavLink to="/profile" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                  Profile
+                </NavLink>
+
+                <button
+                  type="button"
+                  className="nav-link nav-btn"
+                  onClick={logout}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+                Login / Signup
+              </NavLink>
+            )
           )}
-
-          <NavLink to='/library' className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-            My Library
-          </NavLink>
-
-          <NavLink to='/profile' className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
-            Profile
-          </NavLink>
         </div>
       </div>
     </div>

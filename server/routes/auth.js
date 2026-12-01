@@ -189,6 +189,8 @@ router.post('/logout', (req, res) => {
 
 // /me is an endpoint that tells frontend which user is currently authenticated.
 router.get('/me', verifyToken, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  
   try {
     const userId = req.user.user_id;
 
