@@ -4,6 +4,7 @@ import ControllerIcon from '../assets/Controller-Logo.png';
 import SearchIcon from '../assets/search-icon.svg'
 import './Header.css';
 import { useAuth } from '../hooks/AuthContext';
+import { AuthModal } from './Auth/AuthModal';
 
 export function Header() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export function Header() {
   const [search, setSearch] = useState(searchText || '');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const {user, isAuthLoading, logout} = useAuth();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   function toggleNotifications() {
     setIsNotificationsOpen((prev) => !prev);
@@ -88,13 +90,21 @@ export function Header() {
                 </button>
               </>
             ) : (
-              <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+              <button
+                type="button"
+                className="nav-link nav-btn"
+                onClick={() => setIsAuthModalOpen(true)}
+              >
                 Login / Signup
-              </NavLink>
+              </button>
             )
           )}
         </div>
       </div>
+
+      {isAuthModalOpen && (
+        <AuthModal onClose={() => setIsAuthModalOpen(false)} />
+      )}
     </div>
   )
 }

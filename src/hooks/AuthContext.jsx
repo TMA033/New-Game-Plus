@@ -30,6 +30,8 @@ export function AuthProvider({ children }) {
     checkAuth();
   }, []);
 
+
+  
   async function logout() {
     try {
       await axios.post(

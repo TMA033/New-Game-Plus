@@ -1,0 +1,80 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  margin-top: 24px;
+}
+
+.auth-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #efeff1;
+}
+
+.auth-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  background-color: #18181b;
+  border: 1px solid #53535f;
+  border-radius: 6px;
+  color: #efeff1;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.auth-form-group input:hover {
+  border-color: #888891;
+}
+
+.auth-form-group input:focus {
+  border-color: #0077ff;
+  box-shadow: 0 0 0 1px #0077ff;
+}
+
+.auth-form-group input::placeholder {
+  color: #91919a;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  background-color: #0077ff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background-color: #1d86ff;
+}
+
+.auth-submit-btn:disabled {
+  background-color: #3d3d45;
+  color: #a0a0a8;
+  cursor: not-allowed;
+}
+
+.auth-form .error-message {
+  color: #ff6969;
+  background-color: rgba(255, 70, 70, 0.08);
+  border: 1px solid rgba(255, 70, 70, 0.25);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
