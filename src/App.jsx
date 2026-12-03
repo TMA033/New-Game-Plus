@@ -5,6 +5,7 @@ import { EventsPage } from './pages/Events/EventsPage'
 import { Library } from './pages/Library Page/Library';
 import { AuthProvider } from './hooks/AuthContext';
 import { LibraryProvider } from './hooks/LibraryContext';
+import { ProtectedRoute } from './components/Auth/ProtectedRoute';
 
 
 function App() {
@@ -15,7 +16,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="games/:slug" element={<GameDetails />} />
           <Route path="/events" element={<EventsPage />}/>
-          <Route path="/library" element={<Library />}/>
+          <Route path="/library" element={<ProtectedRoute> <Library /> </ProtectedRoute>}/>
         </Routes>
       </LibraryProvider>
     </AuthProvider>

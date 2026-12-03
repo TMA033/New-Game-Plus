@@ -1,6 +1,7 @@
 import express from 'express';
 import { igdbRequest } from '../services/igdb.js';
 import { logApiError } from '../utils/logApiError.js';
+import { formatGameSummary, formatGameDetails } from '../utils/formatGame.js';
 
 const router = express.Router();
 
@@ -9,7 +10,9 @@ const router = express.Router();
 router.get('/popular', async (req, res) => {
   try {
     const query = `
-      fields checksum, name, slug, rating, genres.name, cover.url, platforms.abbreviation, first_release_date, themes, age_ratings.rating_category;
+      fields checksum, name, slug, rating, genres.name,
+        cover.image_id, platforms.abbreviation,
+        first_release_date, themes, age_ratings.rating_category;
       where game_type = 0 & hypes != null & cover != null & version_parent = null;
       sort hypes desc;
       limit 50;
@@ -24,7 +27,9 @@ router.get('/popular', async (req, res) => {
       return !isAdultTheme && !isAO;
     });
 
-    res.json(cleanGames);
+    const formattedGames = cleanGames.map((game) => formatGameSummary(game));
+    res.json(formattedGames);
+
   } catch (error) {
     logApiError('Popular Games Error', error);
     res.status(500).json({ error: 'Failed to fetch popular games' });
@@ -62,7 +67,9 @@ router.get('/search', async (req, res) => {
 
     const query = `
       search "${trimmedSearchTerm}";
-      fields checksum, name, slug, rating, cover.url, first_release_date, themes, age_ratings.rating_category, version_parent;
+      fields checksum, name, slug, rating, genres.name,
+        cover.image_id, first_release_date, themes,
+        age_ratings.rating_category, version_parent;
       where game_type = (0, 8, 9, 4, 10) & version_parent = null;
       limit 40;
     `;
@@ -76,7 +83,9 @@ router.get('/search', async (req, res) => {
       return !isAdultTheme && !isAO;
     });
 
-    res.json(cleanGames);
+    const formattedGames = cleanGames.map((game) => formatGameSummary(game));
+    res.json(formattedGames);
+
   } catch (error) {
     logApiError('Search Games Error', error);
     res.status(500).json({ error: 'Failed to search games' });
@@ -142,59 +151,7 @@ router.get('/:slug', async (req, res) => {
     logApiError('Game Details Error', error);
     res.status(500).json({ error: 'Failed to fetch game details' });
   }
-})
+});
 
-
-
-function formatGameDetails(rawGame) {
-  const getIgdbUrl = (imageId, size = '1080p') =>
-    imageId ? `https://images.igdb.com/igdb/image/upload/t_${size}/${imageId}.jpg` : null;
-
-  return {
-    id: rawGame.id,
-    slug: rawGame.slug,
-    name: rawGame.name,
-    summary: rawGame.summary || '',
-    storyline: rawGame.storyline || '',
-    rating: rawGame.rating ? Math.round(rawGame.rating) : null,
-    ratingCount: rawGame.rating_count || 0,
-    releaseDate: rawGame.first_release_date
-      ? new Date(rawGame.first_release_date * 1000).toLocaleDateString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric',
-        })
-      : 'TBA',
-    releaseTimestamp: rawGame.first_release_date ? rawGame.first_release_date * 1000 : null,
-    cover: {
-      thumbnail: getIgdbUrl(rawGame.cover?.image_id, 'cover_big'),
-      full: getIgdbUrl(rawGame.cover?.image_id, '1080p'),
-    },
-    screenshots: (rawGame.screenshots || []).map((s) => ({
-      thumb: getIgdbUrl(s.image_id, 'thumb'),
-      full: getIgdbUrl(s.image_id, '1080p'),
-    })),
-    videos: (rawGame.videos || []).map((v) => ({
-      id: v.video_id,
-      embedUrl: `https://www.youtube.com/embed/${v.video_id}`,
-      thumbnail: `https://img.youtube.com/vi/${v.video_id}/mqdefault.jpg`,
-    })),
-    genres: (rawGame.genres || []).map((g) => g.name),
-    platforms: (rawGame.platforms || []).map((p) => p.abbreviation || p.name),
-    developers: (rawGame.involved_companies || [])
-      .filter((c) => c.developer)
-      .map((c) => c.company?.name)
-      .filter(Boolean),
-    publishers: (rawGame.involved_companies || [])
-      .filter((c) => c.publisher)
-      .map((c) => c.company?.name)
-      .filter(Boolean),
-    similarGames: (rawGame.similar_games || []).map((sim) => ({
-      name: sim.name,
-      slug: sim.slug,
-      cover: sim.cover?.url ? `https:${sim.cover.url}` : null,
-    })),
-  };
-}
 
 export default router;

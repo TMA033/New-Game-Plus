@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Header } from "../../components/Header";
 import { BacklogColumn } from "./BacklogColumn";
 import { useLibraryContext } from "../../hooks/LibraryContext";
@@ -7,22 +7,19 @@ import RandomGameModal from './RandomGameModal.jsx';
 import "./Library.css";
 
 const STATUS_COLUMNS = [
-  { key: "Currently Playing", label: "Currently Playing" },
+  { key: "Playing", label: " Currently Playing" },
   { key: "Want to Play", label: "Want to Play" },
   { key: "Completed", label: "Completed" },
 ];
 
 export function Library() {
-  const { library, setLibrary } = useLibraryContext();
+  const { library, updateGameStatus, removeGame, clearShelf } = useLibraryContext();
 
   const [draggingGameId, setDraggingGameId] = useState(null);
   const [activeDropZone, setActiveDropZone] = useState(null);
 
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    localStorage.setItem("users_game_library", JSON.stringify(library));
-  }, [library]);
 
   // --- Drag & Drop Handlers ---
   const handleDragStart = (e, gameId) => {
@@ -54,30 +51,13 @@ export function Library() {
     e.preventDefault();
     const gameId = parseInt(e.dataTransfer.getData("gameId"), 10);
 
-    setLibrary((prevLibrary) =>
-      prevLibrary.map((game) =>
-        game.id === gameId ? { ...game, status: targetStatus } : game
-      )
-    );
+    updateGameStatus(gameId, targetStatus);
 
     setDraggingGameId(null);
     setActiveDropZone(null);
   };
 
-  const handleRemoveGame = (gameId) => {
-    setLibrary((prevLibrary) => prevLibrary.filter((game) => game.id !== gameId));
-  };
 
-  
-
-  const handleClearShelf = (statusKey) => {
-    setLibrary((prevLibrary) => 
-      prevLibrary.filter((game) => {
-        const gameStatus = game.status || 'Want to Play';
-        return gameStatus !== statusKey;
-      })
-    );
-  }
 
   const onCloseModal = () => {
     setIsOpen(false);
@@ -134,8 +114,8 @@ export function Library() {
                 onDrop={handleDrop}
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
-                onRemove={handleRemoveGame}
-                onClearAll={handleClearShelf}
+                onRemove={removeGame}
+                onClearAll={clearShelf}
               />
             );
           })}

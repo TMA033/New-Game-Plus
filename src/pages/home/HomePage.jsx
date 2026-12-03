@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Header } from "../../components/Header";
 import { GameGrid } from './GameGrid';
-import ControllerIcon from '../../assets/Controller-Logo.png';
 import './HomePage.css';
 
 
@@ -14,43 +13,22 @@ export function HomePage() {
 
   useEffect(() => {
     async function fetchGames() {
-
       try {
-        console.log(search);
-
-        const endpoint = search 
-          ? `${import.meta.env.VITE_API_URL}/api/games/search?q=${encodeURIComponent(search)}` 
+        const endpoint = search
+          ? `${import.meta.env.VITE_API_URL}/api/games/search?q=${encodeURIComponent(search)}`
           : `${import.meta.env.VITE_API_URL}/api/games/popular`;
 
         const response = await fetch(endpoint);
-        const rawData = await response.json();
-        console.log("Raw Data from Server:", rawData);
-        
-        const formattedGames = rawData.map((game) => {
-          const isUnreleased = game.first_release_date && (game.first_release_date * 1000 > Date.now());
 
-          const formattedDate = game.first_release_date 
-            ? new Date(game.first_release_date * 1000).toLocaleDateString('en-US', {
-                month: 'short', day: 'numeric', year: 'numeric'
-              }) 
-            : 'TBA';
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
 
-          return {
-            id: game.id,
-            title: game.name,
-            genres: game.genres,
-            slug: game.slug,
-            score: game.rating ? Math.round(game.rating) : 'N/A',
-            image: game.cover 
-              ? `https:${game.cover.url.replace('t_thumb', 't_cover_big')}` 
-              : ControllerIcon,
-            release: isUnreleased ? `RELEASING: ${formattedDate}` : formattedDate,
-          };
-        });
+        const data = await response.json();
 
-        setGames(formattedGames);
+        setGames(data);
       } catch (error) {
-        console.error('Error fetching games: ', error);
+        console.error('Error fetching games:', error);
       }
     }
 

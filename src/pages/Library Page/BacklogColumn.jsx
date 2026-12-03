@@ -12,7 +12,8 @@ export function BacklogColumn({
   onDragStart,
   onDragEnd,
   onRemove,
-  onClearAll
+  onClearAll,
+  clearShelf
 }) {
 
 

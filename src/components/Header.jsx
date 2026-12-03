@@ -12,8 +12,7 @@ export function Header() {
   const searchText = searchParams.get('search');
   const [search, setSearch] = useState(searchText || '');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const {user, isAuthLoading, logout} = useAuth();
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const {user, isAuthLoading, logout, isAuthModalOpen, openAuthModal, closeAuthModal} = useAuth();
 
   function toggleNotifications() {
     setIsNotificationsOpen((prev) => !prev);
@@ -93,7 +92,7 @@ export function Header() {
               <button
                 type="button"
                 className="nav-link nav-btn"
-                onClick={() => setIsAuthModalOpen(true)}
+                onClick={openAuthModal}
               >
                 Login / Signup
               </button>
@@ -103,7 +102,7 @@ export function Header() {
       </div>
 
       {isAuthModalOpen && (
-        <AuthModal onClose={() => setIsAuthModalOpen(false)} />
+        <AuthModal onClose={closeAuthModal} />
       )}
     </div>
   )
