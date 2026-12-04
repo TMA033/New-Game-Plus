@@ -7,13 +7,16 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [redirectAfterAuth, setRedirectAfterAuth] = useState(null);
 
-  const openAuthModal = useCallback(() => {
+  const openAuthModal = useCallback((redirectPath = null) => {
+    setRedirectAfterAuth(redirectPath);
     setIsAuthModalOpen(true);
   }, []);
 
   const closeAuthModal = useCallback(() => {
     setIsAuthModalOpen(false);
+    setRedirectAfterAuth(null);
   }, []);
 
   useEffect(() => {
@@ -56,7 +59,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, setUser, isAuthLoading, logout, isAuthModalOpen, openAuthModal, closeAuthModal}}>
+    <AuthContext.Provider value={{ user, setUser, isAuthLoading, logout, isAuthModalOpen, openAuthModal, closeAuthModal, redirectAfterAuth}}>
       {children}
     </AuthContext.Provider>
   );

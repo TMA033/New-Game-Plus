@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/AuthContext';
 import { RegisterForm } from './RegisterForm';
 import { LoginForm } from './LoginForm';
 import './AuthModal.css';
 
 export function AuthModal({ onClose }) {
   const [activeTab, setActiveTab] = useState('login');
+  const navigate = useNavigate();
+  const { redirectAfterAuth } = useAuth();
+
 
   // Prevents user from scrolling while auth modal is up
   useEffect(() => {
@@ -21,6 +26,14 @@ export function AuthModal({ onClose }) {
   function handleOverlayClick(e) {
     if (e.target === e.currentTarget) {
       onClose();
+    }
+  }
+
+  function handleAuthSuccess() {
+    onClose();
+
+    if(redirectAfterAuth) {
+      navigate(redirectAfterAuth, {replace: true});
     }
   }
 
@@ -60,9 +73,9 @@ export function AuthModal({ onClose }) {
         </div>
 
         {activeTab === 'login' ? (
-          <LoginForm onSuccess={onClose} />
+          <LoginForm onSuccess={handleAuthSuccess} />
         ) : (
-          <RegisterForm onSuccess={onClose} />
+          <RegisterForm onSuccess={handleAuthSuccess} />
         )}
 
       </div>

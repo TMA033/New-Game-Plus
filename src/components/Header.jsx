@@ -92,7 +92,7 @@ export function Header() {
               <button
                 type="button"
                 className="nav-link nav-btn"
-                onClick={openAuthModal}
+                onClick={() => openAuthModal()}
               >
                 Login / Signup
               </button>

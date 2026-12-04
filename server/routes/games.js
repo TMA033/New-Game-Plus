@@ -144,9 +144,24 @@ router.get('/:slug', async (req, res) => {
 
     const game = games[0];
 
-    const formatedGames = formatGameDetails(game);
 
-    res.json(formatedGames);
+    let logos = [];
+
+    try {
+      const logoQuery = `
+        fields image_id, alpha_channel, width, height;
+        where game = ${game.id};
+        limit 10;
+      `;
+
+      logos = await igdbRequest('logos', logoQuery);
+    } catch (error) {
+      logApiError('Game Logo Error', error);
+    }
+
+    const formattedGame = formatGameDetails(game, logos);
+
+    res.json(formattedGame);
   } catch (error) {
     logApiError('Game Details Error', error);
     res.status(500).json({ error: 'Failed to fetch game details' });

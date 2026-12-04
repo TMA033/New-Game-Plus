@@ -14,10 +14,11 @@ export function GameDetails() {
   const [error, setError] = useState(null);
   const [activeMediaIndex, setActiveMediaIndex] = useState(0); // This is the index of the currently focused media
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const { library, toggleBacklog, isInBacklogCheck } = useLibraryContext();
+  const { toggleBacklog, isInBacklogCheck, isGamePending } = useLibraryContext();
 
 
   const inBacklog = Boolean(game && isInBacklogCheck(game.id));
+  const isPending = Boolean(game && isGamePending(game.id));
   
   const { slug } = useParams();
 
@@ -170,7 +171,7 @@ export function GameDetails() {
                 />
               ) : (
                 <img
-                  src={activeMedia?.src || game.coverUrl}
+                  src={activeMedia?.src || game.cover?.full}
                   className="spotlight-media spotlight-media-image"
                   onClick={() => {
                     if (mediaItems.length > 0) {
@@ -203,9 +204,12 @@ export function GameDetails() {
 
 
           <div className="summary-card">
-            {game?.cover?.full && (
-              <div className="summary-banner">
-                <img src={game.cover.full} alt={`${game.name || 'Game'} cover`}/>
+            {(game.logo || game.artwork) && (
+              <div className={`summary-banner ${game.logo ? 'logo-banner' : ''}`}>
+                <img
+                  src={game.logo || game.artwork}
+                  alt={`${game.name} ${game.logo ? 'logo' : 'artwork'}`}
+                />
               </div>
             )}
 
@@ -258,8 +262,17 @@ export function GameDetails() {
               )}
             </div>
 
-            <button className={inBacklog ? 'in-backlog-button' : 'add-to-backlog-button'} onClick={() => toggleBacklog(game)}>
-              {inBacklog ? 'Remove From Backlog' : 'Add To Backlog'}
+            <button
+              type="button"
+              className={inBacklog ? 'in-backlog-button' : 'add-to-backlog-button'}
+              onClick={() => toggleBacklog(game)}
+              disabled={isPending}
+            >
+              {isPending
+                ? 'Please wait...'
+                : inBacklog
+                  ? 'Remove From Backlog'
+                  : 'Add To Backlog'}
             </button>
           </div>
         </div>
@@ -277,7 +290,7 @@ export function GameDetails() {
             {activeMedia?.type === 'video' ? (
               <iframe src={activeMedia.src} className="fullscreen-video" allowFullScreen/>
             ) : 
-              <img src={activeMedia?.src || game.coverUrl} className='fullscreen-image'/>
+              <img src={activeMedia?.src || game.cover?.full} className='fullscreen-image'/>
             }
           </div>
         </div>

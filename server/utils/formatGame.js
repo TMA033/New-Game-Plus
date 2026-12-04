@@ -36,9 +36,13 @@ export function formatGameSummary(rawGame) {
 
 
 
-export function formatGameDetails(rawGame) {
+export function formatGameDetails(rawGame, logos = []) {
   const getIgdbUrl = (imageId, size = '1080p') =>
     imageId ? `https://images.igdb.com/igdb/image/upload/t_${size}/${imageId}.jpg` : null;
+
+  const selectedLogo =
+    logos.find((logo) => logo.alpha_channel && logo.image_id) ||
+    logos.find((logo) => logo.image_id);
 
   return {
     id: rawGame.id,
@@ -84,6 +88,10 @@ export function formatGameDetails(rawGame) {
       slug: sim.slug,
       cover: sim.cover?.url ? `https:${sim.cover.url}` : null,
     })),
+    logo: selectedLogo
+      ? `https://images.igdb.com/igdb/image/upload/t_original/${selectedLogo.image_id}.png`
+      : null,
+    artwork: getIgdbUrl(rawGame.artworks?.[0]?.image_id, '1080p'),
   };
 }
 

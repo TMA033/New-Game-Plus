@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useRef } from "react";
 import axios from 'axios';
 import { useAuth } from './AuthContext';
 
@@ -7,6 +7,8 @@ const LibraryContext = createContext(null);
 export function LibraryProvider({ children }) {
   const [library, setLibrary] = useState([]);
   const [isLibraryLoading, setIsLibraryLoading] = useState(true);
+  const pendingGameIdsRef = useRef(new Set());
+  const [pendingGameIds, setPendingGameIds] = useState(new Set());
 
   const { user, isAuthLoading, openAuthModal } = useAuth();
 
@@ -53,56 +55,92 @@ export function LibraryProvider({ children }) {
   const toggleBacklog = async (game) => {
     if (isAuthLoading || isLibraryLoading) return;
 
-    // is user isnt signed in, open the modal so they may login/register.
     if (!user) {
       openAuthModal();
       return;
     }
 
-    const existsinBacklog = library.some((item) => item.id === game.id);
+    const existsInBacklog = library.some((item) => item.id === game.id);
+
+    if (existsInBacklog) {
+      await removeGame(game.id);
+      return;
+    }
+
+    if (!startGameRequest(game.id)) return;
 
     try {
-      if (existsinBacklog) {
-        // if game exists already in backlog, remove it
-        await removeGame(game.id);
-      } else {
-        // if game does not exist in backlog, add it
-        const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/backlog`, {game_id: game.id}, {withCredentials: true});
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/backlog`,
+        { game_id: game.id },
+        { withCredentials: true },
+      );
 
-        setLibrary((prevLibrary) => [...prevLibrary, response.data.item]);
-      }
+      setLibrary((prevLibrary) => [...prevLibrary, response.data.item]);
     } catch (error) {
-      console.error('Backlog toggle error:', error.response?.data?.message || error.message);
+      console.error(
+        "Backlog toggle error:",
+        error.response?.data?.message || error.message,
+      );
+    } finally {
+      finishGameRequest(game.id);
     }
-  }
+  };
 
 
   const updateGameStatus = async (gameId, status) => {
     if (!user || isAuthLoading || isLibraryLoading) return;
 
+    if (!startGameRequest(gameId)) return;
+
     try {
-      const response = await axios.patch(`${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`, {status}, {withCredentials: true});
+      const response = await axios.patch(
+        `${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`,
+        { status },
+        { withCredentials: true },
+      );
 
-      setLibrary((prevLibrary) => prevLibrary.map((item) => {
-        return item.id === gameId ? {...item, status: response.data.item.status} : item
-      }));
-
+      setLibrary((prevLibrary) =>
+        prevLibrary.map((item) =>
+          item.id === gameId
+            ? { ...item, status: response.data.item.status }
+            : item,
+        ),
+      );
     } catch (error) {
-      console.error('Backlog status update error', error.response?.data?.message || error.message);
+      console.error(
+        "Backlog status update error:",
+        error.response?.data?.message || error.message,
+      );
+    } finally {
+      finishGameRequest(gameId);
     }
-  }
+  };
 
 
   const removeGame = async (gameId) => {
     if (!user || isAuthLoading || isLibraryLoading) return;
 
+    if (!startGameRequest(gameId)) return;
+
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`, {withCredentials: true});
-      setLibrary((prevLibrary) => prevLibrary.filter((item) => item.id !== gameId));
+      await axios.delete(
+        `${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`,
+        { withCredentials: true },
+      );
+
+      setLibrary((prevLibrary) =>
+        prevLibrary.filter((item) => item.id !== gameId),
+      );
     } catch (error) {
-      console.error('Backlog removal error', error.response?.data?.message || error.message);
+      console.error(
+        "Backlog removal error:",
+        error.response?.data?.message || error.message,
+      );
+    } finally {
+      finishGameRequest(gameId);
     }
-  }
+  };
 
 
   const clearShelf = async (status) => {
@@ -118,6 +156,26 @@ export function LibraryProvider({ children }) {
     }
   }
 
+  const isGamePending = (gameId) => {
+    return pendingGameIds.has(gameId);
+  }
+
+  const startGameRequest = (gameId) => {
+    if (pendingGameIdsRef.current.has(gameId)) {
+      return false;
+    }
+
+    pendingGameIdsRef.current.add(gameId);
+    setPendingGameIds(new Set(pendingGameIdsRef.current));
+
+    return true;
+  }
+
+  const finishGameRequest = (gameId) => {
+    pendingGameIdsRef.current.delete(gameId);
+    setPendingGameIds(new Set(pendingGameIdsRef.current));
+  }
+
 
   const isInBacklogCheck = (id) => library.some((item) => item.id === id);
 
@@ -129,7 +187,8 @@ export function LibraryProvider({ children }) {
     isLibraryLoading,
     updateGameStatus,
     removeGame,
-    clearShelf
+    clearShelf,
+    isGamePending
   };
 
   return (
