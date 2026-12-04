@@ -5,6 +5,16 @@ import { useAuth } from './AuthContext';
 const LibraryContext = createContext(null);
 
 export function LibraryProvider({ children }) {
+  const { user } = useAuth();
+
+  return (
+    <LibraryProviderContent key={user?.user_id ?? 'guest'}>
+      {children}
+    </LibraryProviderContent> 
+  )
+}
+
+function LibraryProviderContent({ children }) {
   const [library, setLibrary] = useState([]);
   const [isLibraryLoading, setIsLibraryLoading] = useState(true);
   const pendingGameIdsRef = useRef(new Set());

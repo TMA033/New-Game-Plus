@@ -1,15 +1,26 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
 import { pool } from '../db.js';
 import { verifyToken } from '../middleware/authMiddleware.js';
 
 
 const router = express.Router();
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    message: 'Too many authentication attempts. Please try again later.'
+  }
+});
 
-router.post('/register', async (req, res) => {
-  const { username, email, password } = req.body;
+
+router.post('/register', authLimiter, async (req, res) => {
+  const { username, email, password } = req.body ?? {};
 
   if (
     typeof username !== 'string' ||
@@ -26,6 +37,24 @@ router.post('/register', async (req, res) => {
 
   const sanitizedUsername = username.trim();
   const sanitizedEmail = email.trim().toLowerCase();
+
+  if (!/^[a-zA-Z0-9_]{3,50}$/.test(sanitizedUsername)) {
+    return res.status(400).json({
+      message: 'Username must be 3–50 characters and contain only letters, numbers, and underscores.'
+    });
+  }
+
+  if (sanitizedEmail.length > 255 ||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sanitizedEmail)) {
+    return res.status(400).json({
+      message: 'Please enter a valid email address.'
+    });
+  }
+
+  if (password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({
+      message: 'Password must be at least 8 characters and no more than 72 bytes.'
+    });
+  }
 
   try {
     const result = await pool.query(
@@ -109,9 +138,8 @@ router.post('/register', async (req, res) => {
 
 
 
-router.post('/login', async (req, res) => {
-  const { identifier, password } = req.body;
-
+router.post('/login', authLimiter, async (req, res) => {
+  const { identifier, password } = req.body ?? {};
   if (
     typeof identifier !== 'string' ||
     typeof password !== 'string' ||

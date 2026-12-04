@@ -3,6 +3,8 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import 'dotenv/config';
 import process from 'node:process';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 
 if (!process.env.JWT_SECRET) {
   throw new Error('JWT_SECRET is not configured.');
@@ -16,6 +18,22 @@ import { pool } from './db.js';
 
 
 const app = express();
+
+
+app.use(helmet());
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: {
+    message: 'Too many requests. Please try again later.'
+  }
+});
+
+app.use('/api', apiLimiter);
+
 
 app.use(cors({
   origin: 'http://localhost:5173',
