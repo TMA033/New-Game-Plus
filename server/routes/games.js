@@ -9,30 +9,91 @@ const router = express.Router();
 // gets the top games
 router.get('/popular', async (req, res) => {
   try {
+    const popularityTypes = [
+      {type: 5, weight: 0.4},
+      {type: 3, weight: 0.3},
+      {type: 2, weight: 0.2},
+      {type: 1, weight: 0.1}
+    ];
+
+
+    const popularityResults = await Promise.all(
+      popularityTypes.map((popType) => {
+        return igdbRequest('popularity_primitives', `
+          fields game_id, value, popularity_type;
+          where popularity_type = ${popType.type};
+          sort value desc;
+          limit 50;
+        `)
+      })
+    );
+
+    const popularityScores = new Map();
+
+    popularityResults.forEach((results, index) => {
+      if (!Array.isArray(results) || results.length === 0) return;
+
+      const weight = popularityTypes[index].weight; // this is the weight of the popularity type. influences final score
+      const maxValue = results[0].value; // this is the highest popularity value of the current popularity type.
+
+      if (maxValue <= 0) return;
+
+      results.forEach((game) => {
+        const normalizedScore = game.value / maxValue;
+        const weightedScore = normalizedScore * weight;
+
+        const existingScore = popularityScores.get(game.game_id) || 0;
+
+        popularityScores.set(game.game_id, existingScore + weightedScore);
+      });
+    });
+
+    // // Extract all unique game IDs
+    const gameIds = [...popularityScores.keys()];
+    
+    if (gameIds.length === 0) return res.json([]);
+
     const query = `
       fields checksum, name, slug, rating, genres.name,
         cover.image_id, platforms.abbreviation,
         first_release_date, themes, age_ratings.rating_category;
-      where game_type = 0 & hypes != null & cover != null & version_parent = null;
-      sort hypes desc;
-      limit 50;
+      where id = (${gameIds.join(',')})
+        & game_type = 0
+        & cover != null
+        & version_parent = null;
+      limit ${gameIds.length};
     `;
 
     const games = await igdbRequest('games', query);
+
     if (!Array.isArray(games)) return res.json([]);
 
     const cleanGames = games.filter((game) => {
       const isAdultTheme = game.themes?.includes(42);
-      const isAO = game.age_ratings?.some((ar) => ar.rating === 5);
+      const isAO = game.age_ratings?.some((ar) => ar.rating_category === 5);
+
       return !isAdultTheme && !isAO;
     });
 
-    const formattedGames = cleanGames.map((game) => formatGameSummary(game));
+    // Sort by combined popularity score
+    cleanGames.sort((a, b) =>
+      popularityScores.get(b.id) - popularityScores.get(a.id)
+    );
+
+
+    // 8. Return the top 50 games
+    const formattedGames = cleanGames
+      .slice(0, 50)
+      .map((game) => formatGameSummary(game));
+
     res.json(formattedGames);
 
   } catch (error) {
     logApiError('Popular Games Error', error);
-    res.status(500).json({ error: 'Failed to fetch popular games' });
+
+    res.status(500).json({
+      error: 'Failed to fetch popular games'
+    })
   }
 });
 
