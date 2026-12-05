@@ -1,6 +1,6 @@
-# Game Tracker
+# New Game+
 
-A full-stack web application built with **React 19**, **Vite**, **Express 5**, and **CSS3** that enables users to browse, search, and manage a personalized video game backlog using live metadata from the **Internet Game Database (IGDB) API**.
+NewGamePlus is a full-stack video game discovery and backlog management application that allows users to explore trending games, discover new titles, and manage their personal gaming libraries.
 
 ---
 ### Images

@@ -135,3 +135,17 @@
   padding: 0;
   cursor: pointer;
 }
+
+
+
+
+.site-logo {
+  font-size: 24px;
+  font-weight: 700;
+  color: white;
+  text-decoration: none;
+}
+
+.site-logo span {
+  color: #0077ff;
+}

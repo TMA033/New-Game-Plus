@@ -35,8 +35,8 @@ export function Header() {
   return (
     <div className="header">
       <div className="left-section-container">
-        <NavLink to="/">
-          <img className="main-logo" src={ControllerIcon}/>
+        <NavLink to="/" className="site-logo">
+          NewGame<span>Plus</span>
         </NavLink>
       </div>
 
