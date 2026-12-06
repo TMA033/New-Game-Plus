@@ -37,7 +37,7 @@ function LibraryProviderContent({ children }) {
       setIsLibraryLoading(true);
 
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_URL}/api/backlog`, { withCredentials: true });
+        const response = await axios.get(`/api/backlog`, { withCredentials: true });
 
         if (!cancelled) {
           setLibrary(response.data.items);
@@ -81,7 +81,7 @@ function LibraryProviderContent({ children }) {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/backlog`,
+        `/api/backlog`,
         { game_id: game.id },
         { withCredentials: true },
       );
@@ -105,7 +105,7 @@ function LibraryProviderContent({ children }) {
 
     try {
       const response = await axios.patch(
-        `${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`,
+        `/api/backlog/${gameId}`,
         { status },
         { withCredentials: true },
       );
@@ -135,7 +135,7 @@ function LibraryProviderContent({ children }) {
 
     try {
       await axios.delete(
-        `${import.meta.env.VITE_API_URL}/api/backlog/${gameId}`,
+        `/api/backlog/${gameId}`,
         { withCredentials: true },
       );
 
@@ -159,7 +159,7 @@ function LibraryProviderContent({ children }) {
     const encodedStatus = encodeURIComponent(status);
 
     try {
-      await axios.delete(`${import.meta.env.VITE_API_URL}/api/backlog/shelf/${encodedStatus}`, {withCredentials: true});
+      await axios.delete(`/api/backlog/shelf/${encodedStatus}`, {withCredentials: true});
       setLibrary((prevLibrary) => prevLibrary.filter((item) => item.status !== status));
     } catch (error) {
       console.error('Backlog shelf removal error', error.response?.data?.message || error.message);

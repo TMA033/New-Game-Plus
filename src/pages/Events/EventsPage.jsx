@@ -11,7 +11,7 @@ export function EventsPage() {
       try {
         setIsLoading(true);
 
-        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/events`);
+        const res = await fetch(`/api/events`);
 
         if (!res.ok) {
           throw new Error(`Error: ${res.status} ${res.statusText}`);

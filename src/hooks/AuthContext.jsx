@@ -23,7 +23,7 @@ export function AuthProvider({ children }) {
     async function checkAuth() {
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL}/api/auth/me`,
+          `/api/auth/me`,
           { withCredentials: true }
         );
 
@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
   async function logout() {
     try {
       await axios.post(
-        `${import.meta.env.VITE_API_URL}/api/auth/logout`,
+        `$/api/auth/logout`,
         {},
         { withCredentials: true }
       );

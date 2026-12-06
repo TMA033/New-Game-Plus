@@ -15,8 +15,8 @@ export function HomePage() {
     async function fetchGames() {
       try {
         const endpoint = search
-          ? `${import.meta.env.VITE_API_URL}/api/games/search?q=${encodeURIComponent(search)}`
-          : `${import.meta.env.VITE_API_URL}/api/games/popular`;
+          ? `/api/games/search?q=${encodeURIComponent(search)}`
+          : `/api/games/popular`;
 
         const response = await fetch(endpoint);
 
