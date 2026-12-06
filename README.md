@@ -1,205 +1,206 @@
-# New Game+
+# NewGamePlus
 
-NewGamePlus is a full-stack video game discovery and backlog management application that allows users to explore trending games, discover new titles, and manage their personal gaming libraries.
+**A full-stack game discovery and personal backlog manager**, built with React, Express, PostgreSQL, and the IGDB API.
 
----
-### Images
+**[Live Demo](https://new-game-plus-xi.vercel.app)** · **[Source Code](https://github.com/TMA033/Video-Game-Backlog)**
 
-<p align="center">
-  <a href="public/screenshots/Main-Homepage.png">
-    <img src="public/screenshots/Main-Homepage.png" width="800" alt="Game Tracker Homepage">
-  </a>
-</p>
+Explore popular games, search for titles, view trailers and screenshots, and organize a personal game library that persists across devices through authenticated accounts.
 
-<p align="center">
-  <a href="public/screenshots/Game-Details-Page.png">
-    <img src="public/screenshots/Game-Details-Page.png" width="800" alt="Game Tracker Game Details Page">
-  </a>
-</p>
+## Screenshots
 
-<p align="center">
-  <a href="public/screenshots/Library-Page.png">
-    <img src="public/screenshots/Library-Page.png" width="800" alt="Game Tracker Library Page">
-  </a>
-</p>
+| Game discovery | Game details |
+| :---: | :---: |
+| ![NewGamePlus homepage](public/screenshots/Main-Homepage.png) | ![Game details page](public/screenshots/Game-Details-Page.png) |
 
-<p align="center">
-  <a href="public/screenshots/Random-Game-Selector.png">
-    <img src="public/screenshots/Random-Game-Selector.png" width="800" alt="Game Tracker Random Game Selector">
-  </a>
-</p>
+| Personal library | Random game picker |
+| :---: | :---: |
+| ![Backlog library](public/screenshots/Library-Page.png) | ![Random game selector](public/screenshots/Random-Game-Selector.png) |
+
+![Game search interface](public/screenshots/Search-Page.png)
 
 ## Features
 
-### Game Discovery & Live Search
-* **Popular Titles Catalog:** Automatically fetches high-hype releases with dynamic score badges, release dates, and box art.
-* **Live Search Routing:** Dynamically queries IGDB across main games, remakes, remasters, and expanded editions.
-* **Responsive Grid:** Dynamic CSS grid layout displaying cover art, formatted release dates, platform tags, and rating badges.
+### Game discovery
+- **Popular games:** Ranks popular titles using weighted IGDB popularity signals.
+- **Live search:** Searches the IGDB catalog, including remakes, remasters, and other editions.
+- **Game details:** Displays ratings, genres, platforms, release dates, developers, publishers, storylines, screenshots, and embedded trailers.
+- **Media gallery:** Browse screenshots and video content in an interactive carousel and image viewer.
+- **Release countdown:** Shows a countdown for upcoming releases.
+- **Gaming events:** Browse gaming showcases and industry events from IGDB.
 
-### Interactive Game Details (`/games/:slug`)
-* **Unified Media Showcase:** Synchronized video and screenshot carousel featuring embedded YouTube trailers, 1080p high-resolution images, and interactive navigation controls.
-* **Auto-Centering Thumbnail Strip:** Horizontal mouse-wheel scrolling that automatically centers on the currently active media asset.
-* **Fullscreen Lightbox:** Immersive modal viewer with arrow-key switching and backdrop dismiss.
-* **Live Launch Countdown:** Client-side interval counter tracking days, hours, minutes, and seconds until unreleased titles launch.
-* **Comprehensive Metadata:** Displays developers, publishers, genre tags, storylines, summaries, and aggregate IGDB review scores.
-
-### Interactive Backlog & Library Management (`/library`)
-* **Multi-Shelf Organization:** Categorize titles across three status lanes: **Currently Playing**, **Want to Play**, and **Completed**.
-* **HTML5 Drag-and-Drop:** Intuitive drag-and-drop mechanics to reassign games across shelves, complete with active drop-zone visual feedback.
-* **One-Click Backlog Toggle:** Add or remove games directly from catalog cards or game detail pages via a centralized `useLibrary` hook.
-* **Shelf Maintenance:** Clear entire shelves or remove individual titles with instant state synchronization.
-* **LocalStorage Persistence:** Backlog collections persist automatically in the browser's `localStorage` across sessions.
-
-### Random Game Picker
-* **Decision Helper Modal:** Built-in randomized selector that samples titles specifically marked as **Want to Play** to help eliminate choice paralysis.
-* **Dynamic Validation:** Prevents duplicate rolls and ensures a sufficient number of unstarted games are present before rolling.
-
-### Gaming Industry Events (`/events`)
-* **Event Discovery:** Fetches gaming conventions, showcases, and livestreams from IGDB's `/events` endpoint through the Express backend.
-
----
+### Authentication and personal backlog
+- **Account registration and login:** Sign in with a username or email address.
+- **Password security:** Passwords are hashed using bcrypt; sessions use signed JWTs stored in HTTP-only cookies.
+- **Private libraries:** Protected API endpoints associate backlog records with the authenticated user.
+- **Persistent storage:** PostgreSQL stores users, cached game metadata, and each user's backlog.
+- **Backlog organization:** Organize games into **Want to Play**, **Playing**, and **Completed** shelves.
+- **Drag-and-drop:** Move games between shelves, with changes saved to the database.
+- **Library management:** Add, remove, or update games and clear entire shelves.
+- **Random game picker:** Randomly select a game from the Want to Play shelf.
 
 ## Tech Stack
 
-* **Frontend:** React 19, React Router 7, HTML5 Drag and Drop API, CSS3 (Flexbox & CSS Grid)
-* **Backend:** Node.js, Express 5, Axios, CORS, Dotenv
-* **Build Tool:** Vite 8
-* **Data Source:** [IGDB API v4](https://api-docs.igdb.com/) (Twitch OAuth Client Credentials)
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, React Router 7, JavaScript, CSS3, Axios |
+| Backend | Node.js, Express 5, REST APIs |
+| Authentication | bcrypt, JSON Web Tokens (JWT), HTTP-only cookies |
+| Database | PostgreSQL, node-postgres (`pg`) |
+| External API | IGDB API v4, Twitch OAuth 2.0 client credentials |
+| Build tooling | Vite 8, ESLint |
+| Deployment | Vercel (frontend and Express API), Neon (PostgreSQL) |
 
----
-
-## Architecture Overview
-
-```text
-Browser (React 19 / Vite :5173)
-       │
-       │  HTTP REST (/api/games/popular, /api/games/search, /api/games/:slug, /api/events)
-       ▼
-Express Proxy Server (:5000)
-       │
-       │  • Manages Twitch OAuth2 token lifecycle & auto-renewal
-       │  • Injects Client-ID and Bearer headers
-       │  • Formats raw IGDB query payloads for frontend consumption
-       ▼
-Twitch / IGDB API (v4)
-```
-
-The Express proxy server (server.js) handles communication with IGDB, keeping Twitch API credentials on the server rather than exposing them to the browser. It manages OAuth access tokens, retries requests when a token is rejected with a 401 Unauthorized response, and formats API responses for the frontend.
-
----
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/games/popular` | Retrieves top 50 games sorted by community hype. |
-| `GET` | `/api/games/search?q=:term` | Searches games by title across base games, remakes, and expansions. |
-| `GET` | `/api/games/:slug` | Returns detailed metadata, screenshots, videos, and credits for a specific title. |
-| `GET` | `/api/events` | Fetches industry events, schedules, logos, and associated trailers/games. |
-| `GET` | `/api/events/:id` | Returns single event details. |
-
----
-
-## Project Structure
+## Architecture
 
 ```text
-├── public/
-│   └── game-images/             # Fallback and static card assets
-├── src/
-│   ├── assets/                  # Icons, controller branding, platform logos
-│   ├── components/
-│   │   ├── Header.jsx           # Global navigation and search input
-│   │   ├── Header.css
-│   │   ├── YoutubePlayer.jsx    # Standalone iframe helper
-│   │   └── Modals/
-│   │       ├── Modal.jsx        # HTML5 dialog wrapper
-│   │       └── Modal.css
-│   ├── hooks/
-│   │   └── LibraryContext.jsx       # Centralized backlog state and localStorage sync
-│   ├── pages/
-│   │   ├── home/
-│   │   │   ├── HomePage.jsx     # Discover & catalog container
-│   │   │   ├── GameGrid.jsx     # Dynamic card grid layout
-│   │   │   ├── GameCard.jsx     # Individual card with backlog toggle
-│   │   │   └── HomePage.css
-│   │   ├── game details page/
-│   │   │   ├── GameDetails.jsx  # Showcase, lightbox, and metadata view
-│   │   │   ├── ReleaseCountdown.jsx
-│   │   │   └── GameDetails.css
-│   │   ├── Library Page/
-│   │   │   ├── Library.jsx      # Shelf container & drop targets
-│   │   │   ├── BacklogColumn.jsx# Individual status lane
-│   │   │   ├── LibraryCard.jsx  # Draggable backlog item
-│   │   │   ├── RandomGameModal.jsx # Backlog randomizer
-│   │   │   └── Library.css
-│   │   └── Events/
-│   │       └── EventsPage.jsx   # Gaming events dashboard
-│   ├── utils/
-│   │   ├── slugify.js           # URL slug parser
-│   │   └── time.js              # Countdown calculation utility
-│   ├── App.jsx                  # React Router configuration
-│   ├── main.jsx                 # Application entry point
-│   └── index.css                # Global base styles
-├── .env.example                 # Environment template
-├── .gitignore
-├── package.json
-├── server.js                    # Express proxy & IGDB integration
-└── vite.config.js
+Browser (React + React Router)
+          |
+          | Same-origin /api requests
+          v
+    Express REST API (Vercel)
+          |
+          +----> IGDB API (via Twitch OAuth)
+          |
+          +----> Neon PostgreSQL
+                 |-- users
+                 |-- games (cached metadata)
+                 `-- backlog_items (per-user library)
 ```
 
----
+Express handles IGDB requests server-side so Twitch credentials are not exposed in the browser. The backend obtains and refreshes OAuth tokens, formats IGDB responses, and handles authentication and backlog operations.
 
-## Getting Started
+Backlog endpoints use the authenticated user's ID from a verified JWT rather than accepting a user ID from the client. Database operations use parameterized SQL queries. Common game metadata is cached in the `games` table, while the `backlog_items` table links games to individual users.
+
+For local development, Vite proxies `/api` requests to Express on port `5000`. In production, Vercel serves the built React application and routes API requests to the Express function.
+
+## API Routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/games/popular` | Retrieve ranked popular games |
+| GET | `/api/games/search?q=...` | Search the IGDB catalog |
+| GET | `/api/games/:slug` | Retrieve game details and media |
+| GET | `/api/events` | List gaming events |
+| GET | `/api/events/:id` | Retrieve one event |
+| POST | `/api/auth/register` | Create an account |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Get the currently authenticated user |
+| POST | `/api/auth/logout` | Log out |
+| GET | `/api/backlog` | Retrieve the authenticated user's library |
+| POST | `/api/backlog` | Add a game to the library |
+| PATCH | `/api/backlog/:gameId` | Update a game's shelf/status |
+| DELETE | `/api/backlog/:gameId` | Remove a game |
+| DELETE | `/api/backlog/shelf/:status` | Clear a shelf |
+
+All `/api/backlog` routes require authentication.
+
+## Running Locally
 
 ### Prerequisites
 
-* [Node.js](https://nodejs.org/) (v18 or higher recommended)
-* A [Twitch Developer Portal](https://dev.twitch.tv/console) account with a registered application (`Client ID` and `Client Secret`)
+- A current Node.js version compatible with Vite 8 (Node.js **20.19+ or 22.12+**).
+- PostgreSQL with a database created for this application, or a hosted PostgreSQL database.
+- A Twitch Developer application with a client ID and client secret for IGDB access.
 
-### Installation & Local Setup
+### Setup
 
-1. **Clone the repository:**
+1. Clone the repository and install dependencies:
+
    ```bash
    git clone https://github.com/TMA033/Video-Game-Backlog.git
    cd Video-Game-Backlog
-   ```
-
-2. **Install dependencies:**
-   ```bash
    npm install
    ```
 
-3. **Configure Environment Variables:**
-   Create a `.env` file in the project root:
-   ```env
-   PORT=5000
-   TWITCH_CLIENT_ID=your_twitch_client_id_here
-   TWITCH_CLIENT_SECRET=your_twitch_client_secret_here
+2. Create a PostgreSQL database, then run the following SQL to set up the tables:
+
+   ```sql
+   CREATE TABLE users (
+     user_id SERIAL PRIMARY KEY,
+     username VARCHAR(50) UNIQUE NOT NULL,
+     email VARCHAR(255) UNIQUE NOT NULL,
+     password_hash TEXT NOT NULL,
+     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+   );
+
+   CREATE TABLE games (
+     game_id BIGINT PRIMARY KEY,
+     title VARCHAR(255) NOT NULL,
+     slug VARCHAR(255) NOT NULL,
+     rating INTEGER,
+     image TEXT,
+     genres TEXT[] NOT NULL DEFAULT '{}',
+     release_timestamp BIGINT,
+     last_fetched_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+   );
+
+   CREATE TABLE backlog_items (
+     item_id SERIAL PRIMARY KEY,
+     user_id INTEGER NOT NULL REFERENCES users(user_id),
+     game_id BIGINT NOT NULL REFERENCES games(game_id),
+     status VARCHAR(30) NOT NULL DEFAULT 'Want to Play',
+     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+     UNIQUE (user_id, game_id)
+   );
    ```
 
-4. **Run the Application:**
-   Start both the Express backend and the Vite frontend simultaneously with a single command:
+3. Create a `.env` file in the project root:
+
+   ```dotenv
+   DATABASE_URL=postgresql://username:password@localhost:5432/database_name
+   JWT_SECRET=replace_with_a_long_random_secret
+   TWITCH_CLIENT_ID=your_twitch_client_id
+   TWITCH_CLIENT_SECRET=your_twitch_client_secret
+   PORT=5000
+   ```
+
+   Generate a strong local JWT secret, for example with:
+
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+   ```
+
+   Do **not** commit your `.env` file or real credentials.
+
+4. Start the React development server and Express API together:
+
    ```bash
    npm run dev:full
    ```
-   * *Backend server runs on `http://localhost:5000`*
-   * *Frontend client runs on `http://localhost:5173`*
 
-   *(Optional: You can also run them individually in separate terminals using `npm run start:server` and `npm run dev`)*
+   - Frontend: http://localhost:5173
+   - Express API: http://localhost:5000
 
-5. Open your browser and navigate to `http://localhost:5173`.
+5. Open http://localhost:5173.
 
----
+### Useful Scripts
 
-## Roadmap
+| Command | Description |
+| --- | --- |
+| `npm run dev:full` | Run the frontend and backend locally |
+| `npm run dev` | Run only the Vite frontend |
+| `npm run start:server` | Run only the Express backend |
+| `npm run build` | Generate the production frontend build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production frontend build |
 
-- [ ] Complete UI and layout for the Events page (`/events`).
-- [ ] Connect the "Recommended For You" carousel in the Library view.
-- [ ] Add genre and platform dropdown filters to the catalog view.
-- [ ] Implement user authentication and database persistence.
+## Deployment
 
----
+The application is deployed on **Vercel**, with the production database hosted on **Neon PostgreSQL**. The Vercel project uses the Vite build output and an Express API entry point in `api/index.js`. Routes are configured in `vercel.json`.
+
+The deployment requires the following environment variables, set in the hosting provider rather than committed to source control:
+
+- `DATABASE_URL` — PostgreSQL connection string
+- `JWT_SECRET` — secret used to sign and verify JWTs
+- `TWITCH_CLIENT_ID` — Twitch developer application client ID
+- `TWITCH_CLIENT_SECRET` — Twitch developer application client secret
+
+## Future Improvements
+
+- Improve loading states and API error handling.
+- Add more discovery filters, including genre and platform.
+- Expand personalization and recommendations.
 
 ## Author
 
-* **Toyosi Adeniji** — [GitHub](https://github.com/TMA033)
+**Toyosi Adeniji** · [GitHub](https://github.com/TMA033)
