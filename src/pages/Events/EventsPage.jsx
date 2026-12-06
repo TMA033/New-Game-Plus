@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Header } from "../../components/Header";
+import './EventsPage.css'
 
 export function EventsPage() {
   const [loading, setIsLoading] = useState(true);
@@ -19,7 +20,7 @@ export function EventsPage() {
 
         const data = await res.json();
         setEvents(data);
-        
+
       } catch (err) {
         console.error('Failed to load events:', err);
         setError(err.message);
@@ -39,7 +40,7 @@ export function EventsPage() {
     <>
       <Header />
 
-      <div>
+      <div className='coming-soon'>
         COMING SOON
       </div>
     </>

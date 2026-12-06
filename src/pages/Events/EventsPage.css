@@ -1,0 +1,8 @@
+.coming-soon {
+  font-size: 40px;
+  font-weight: bold;
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: center;
+}
