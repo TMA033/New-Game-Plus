@@ -19,7 +19,7 @@ export function EventsPage() {
 
         const data = await res.json();
         setEvents(data);
-        console.log('Fetched events:', data);
+        
       } catch (err) {
         console.error('Failed to load events:', err);
         setError(err.message);
