@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
   async function logout() {
     try {
       await axios.post(
-        `$/api/auth/logout`,
+        `/api/auth/logout`,
         {},
         { withCredentials: true }
       );
